@@ -27,3 +27,7 @@ inline = InlineKeyboardMarkup(inline_keyboard=[
 #     [InlineKeyboardButton(text="Java", url="https://www.java.com/ru/")],
 #     [InlineKeyboardButton(text="Javascript", url="https://javascript.info/")]
 # ])
+
+inline_again = InlineKeyboardMarkup(inline_keyboard=[
+    [InlineKeyboardButton(text="Играть снова", callback_data="play_again")]
+])
