@@ -5,6 +5,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.context import FSMContext
 
 from src.keyboards import keyboard_main, inline, inline_again
+from db.users import create_user, get_user, update_user, delete_user
 from src.questions import QUESTIONS
 
 router = Router()
@@ -16,19 +17,69 @@ class Quiz(StatesGroup):
 
 @router.message(CommandStart())
 async def cmd_start(message: Message):
+    user = create_user(
+        telegram_id=message.from_user.id,
+        username=message.from_user.full_name
+    )
     await message.answer(
-        f"Привет. {message.from_user.full_name}\n",
+        f"Привет. {message.from_user.full_name}!\nЯ твой бот. Вот такой ответ от БД: {user}",
         reply_markup=keyboard_main
     
     )
     print(f"Написал пользователь {message.from_user.first_name}, его ID: {message.from_user.id}, его ник: {message.from_user.username}")
           
+@router.message(Command('me'))
+async def cmd_me(message: Message):
+    user = get_user(message.from_user.id)
+
+    if user:
+        await message.answer(
+            f"Твой профиль:\n"
+            f"ID: {user['id']}\n"
+            f"Telegram ID: {user['telegram_id']}\n"
+            f"Имя: {user['username']}"
+        )
+    else:
+        await message.answer("Пользователь не найден")
+
+
+@router.message(Command('rename'))
+async def cmd_rename(message: Message):
+    new_username = message.text.split(maxsplit=1)
+
+    if len(new_username) < 2:
+        await message.answer("Напиши новое имя: /rename Aizirek")
+    else:
+        user = update_user(
+            message.from_user.id,
+            new_username[1]
+        )
+
+        if user:
+            await message.answer("Имя успешно изменено!")
+        else:
+            await message.answer("Пользователь не найден")
+
+
+@router.message(Command('delete_me'))
+async def cmd_delete_me(message: Message):
+    user = get_user(message.from_user.id)
+
+    if user:
+        delete_user(message.from_user.id)
+        await message.answer("Твой профиль удалён из базы данных.")
+    else:
+        await message.answer("Пользователь не найден")
+
 
 @router.message(Command('help'))
 async def cmd_help(message: Message):
     await message.answer(
-        '/start - приветствие\n'
-        '/help - список команд',
+        '/start - регистрация\n'
+        '/help - список команд\n'
+        '/me - посмотреть профиль\n'
+        '/rename - изменить имя\n'
+        '/delete_me - удалить профиль',
         reply_markup=inline,
     )
 
