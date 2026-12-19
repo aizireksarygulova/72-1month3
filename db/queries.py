@@ -45,3 +45,24 @@ INSERT_USER = 'INSERT OR IGNORE INTO users (telegram_id, username) VALUES (?, ?)
 UPDATE_USER_USERNAME = """UPDATE users SET username = ? WHERE telegram_id = ? """
 
 DELETE_USER = """DELETE FROM users WHERE telegram_id = ? """
+
+# ---QUESTIONS---
+
+GET_ALL_QUESTIONS = 'SELECT * FROM questions'
+
+GET_QUESTIONS_BY_ID = 'SELECT * FROM question WHERE id = ?'
+
+INSERT_QUESTIONS = 'INSERT INTO questions (question_text, correct_answer) VALUES (?, ?)'
+
+
+# ---RESULTS---
+
+INSERT_RESULTS = 'INSERT INTO results (user_id, question_id, is_correct) VALUES (?, ?, ?)'
+
+GET_SCORE_BY_USER_ID = """
+        SELECT 
+            COUNT(*) AS total,
+            SUM(is_correct) AS correct
+        FROM results
+        WHERE user_id = ?
+"""
